@@ -103,6 +103,11 @@ class Filtering(Base):
         self.assertEqual(ws.cell(2, cols["쿠팡 검색"]).hyperlink.target,
                          "https://www.coupang.com/np/search?q=%3D%EC%BA%A0%ED%95%91%20%EC%BB%B5")
         self.assertIn("search.shopping.naver.com", ws.cell(2, cols["네이버 검색"]).hyperlink.target)
+        self.assertEqual(ws.cell(2, cols["유튜브 검색"]).hyperlink.target,
+                         "https://www.youtube.com/results?search_query=%3D%EC%BA%A0%ED%95%91%20%EC%BB%B5")
+        self.assertEqual(ws.cell(2, cols["유튜브 관심도"]).hyperlink.target,
+                         "https://trends.google.com/trends/explore?date=today%2012-m&geo=KR&gprop=youtube"
+                         "&q=%3D%EC%BA%A0%ED%95%91%20%EC%BB%B5")
 
 
 class Mapping(Base):

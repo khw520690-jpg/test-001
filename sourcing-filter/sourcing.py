@@ -41,6 +41,15 @@ WEAK = {
     "카테고리": ("카테고리",),
 }
 CONDITIONS = ("최소 검색량", "최대 상품 수", "최소 평균가", "최대 평균가", "상품수0 대체값")
+# 통과 시트의 링크 열. 주소 뒤에 키워드를 붙인다.
+LINKS = {
+    "쿠팡 검색": "https://www.coupang.com/np/search?q=",
+    "네이버 검색": "https://search.shopping.naver.com/search/all?query=",
+    "유튜브 검색": "https://www.youtube.com/results?search_query=",
+    # 구글 트렌드: 한국, 최근 12개월, 유튜브 검색. 검색 횟수가 아닌 0~100 상대값
+    # 구글이 이 주소의 종료를 예고함(2026-12). 막히면 /trends/explore를 /explore로 바꾼다(로그인 필요, 검색 조건 유지 여부 미확인)
+    "유튜브 관심도": "https://trends.google.com/trends/explore?date=today%2012-m&geo=KR&gprop=youtube&q=",
+}
 FILENAME_NOISE = re.compile(
     r"셀러라이프|sellerlife|네이버쇼핑|네이버|쿠팡|연관|키워드|분석|소싱|엑셀|다운로드|결과|export|download|keywords?|\(\d+\)|\d+",
     re.I)
@@ -364,13 +373,13 @@ def style(ws, widths):
 
 
 def write_rows(ws, spec, items):
-    """spec: (제목, 너비, 값 함수). 값이 http로 시작하면 링크로 넣는다."""
+    """spec: (제목, 너비, 값 함수). 제목이 LINKS에 있으면 링크로 넣는다."""
     for c, (title, _, _) in enumerate(spec, 1):
         put(ws, 1, c, title)
     for r, item in enumerate(items, 2):
         for c, (title, _, get) in enumerate(spec, 1):
             value = get(item)
-            if title.endswith(" 검색"):
+            if title in LINKS:
                 cell = put(ws, r, c, "열기")
                 cell.hyperlink = value
                 cell.font = Font(color="0563C1", underline="single")
@@ -403,8 +412,7 @@ def write_result(path, passed, dropped, mapping, config):
     ws.title = "통과"
     write_rows(ws, [
         ("순위", 7, lambda i: rank[id(i)]), keyword, ("우선순위 점수", 14, lambda i: i["점수"]), *coupang,
-        ("쿠팡 검색", 11, lambda i: "https://www.coupang.com/np/search?q=" + quote(i["키워드"], safe="")),
-        ("네이버 검색", 11, lambda i: "https://search.shopping.naver.com/search/all?query=" + quote(i["키워드"], safe="")),
+        *[(title, 14, lambda i, url=url: url + quote(i["키워드"], safe="")) for title, url in LINKS.items()],
         ("규제 경고", 34, lambda i: " / ".join(i["규제"]) or None),
         ("확인 사항", 26, lambda i: " / ".join(i["확인"]) or None),
         category, variants, *naver], passed)
